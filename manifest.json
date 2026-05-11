@@ -1,0 +1,22 @@
+{
+  "project": "linkedin_editorial_backend_v01",
+  "files": [
+    ".env.example",
+    "README.md",
+    "database.py",
+    "knowledge_base.py",
+    "main.py",
+    "models.py",
+    "openapi_actions.json",
+    "requirements.txt",
+    "review_engine.py"
+  ],
+  "compile_results": {
+    "models.py": "ok",
+    "knowledge_base.py": "ok",
+    "review_engine.py": "ok",
+    "database.py": "ok",
+    "main.py": "ok"
+  },
+  "zip": "/mnt/data/linkedin_editorial_backend_v01.zip"
+}

@@ -1,0 +1,301 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "LinkedIn Editorial Backend Actions",
+    "version": "0.1.0",
+    "description": "Actions para backend editorial de LinkedIn: knowledge, drafts, review, posts y aprobación manual."
+  },
+  "servers": [
+    {
+      "url": "https://YOUR-RENDER-URL.onrender.com",
+      "description": "Reemplazar por la URL real de Render"
+    }
+  ],
+  "components": {
+    "securitySchemes": {
+      "ApiKeyAuth": {
+        "type": "apiKey",
+        "in": "header",
+        "name": "X-API-Key"
+      }
+    },
+    "schemas": {
+      "KnowledgeSearchRequest": {
+        "type": "object",
+        "properties": {
+          "query": {
+            "type": "string"
+          },
+          "limit": {
+            "type": "integer",
+            "default": 5,
+            "minimum": 1,
+            "maximum": 20
+          }
+        },
+        "required": [
+          "query"
+        ]
+      },
+      "DraftRequest": {
+        "type": "object",
+        "properties": {
+          "topic": {
+            "type": "string"
+          },
+          "angle": {
+            "type": "string"
+          },
+          "audience": {
+            "type": "string"
+          },
+          "objective": {
+            "type": "string"
+          },
+          "content": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "topic"
+        ]
+      },
+      "ReviewRequest": {
+        "type": "object",
+        "properties": {
+          "content": {
+            "type": "string"
+          },
+          "topic": {
+            "type": "string"
+          },
+          "angle": {
+            "type": "string"
+          },
+          "audience": {
+            "type": "string"
+          },
+          "post_id": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "content"
+        ]
+      },
+      "ApprovalRequest": {
+        "type": "object",
+        "properties": {
+          "approval_phrase": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "approval_phrase"
+        ]
+      },
+      "RejectRequest": {
+        "type": "object",
+        "properties": {
+          "reason": {
+            "type": "string"
+          }
+        }
+      }
+    }
+  },
+  "security": [
+    {
+      "ApiKeyAuth": []
+    }
+  ],
+  "paths": {
+    "/health": {
+      "get": {
+        "operationId": "healthCheck",
+        "summary": "Verifica que el backend esté funcionando.",
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/knowledge/search": {
+      "post": {
+        "operationId": "searchEditorialKnowledge",
+        "summary": "Busca referencias internas del knowledge editorial.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/KnowledgeSearchRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Referencias editoriales encontradas"
+          }
+        }
+      }
+    },
+    "/posts/draft": {
+      "post": {
+        "operationId": "createLinkedInDraft",
+        "summary": "Crea un borrador y devuelve guidance editorial.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DraftRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Borrador creado"
+          }
+        }
+      }
+    },
+    "/posts/review": {
+      "post": {
+        "operationId": "reviewLinkedInPost",
+        "summary": "Revisa un post con score, filtros y estado.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReviewRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Resultado de revisión"
+          }
+        }
+      }
+    },
+    "/posts": {
+      "get": {
+        "operationId": "listLinkedInPosts",
+        "summary": "Lista posts guardados.",
+        "parameters": [
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "default": 50,
+              "minimum": 1,
+              "maximum": 200
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Lista de posts"
+          }
+        }
+      }
+    },
+    "/posts/{post_id}": {
+      "get": {
+        "operationId": "getLinkedInPost",
+        "summary": "Obtiene un post por ID.",
+        "parameters": [
+          {
+            "name": "post_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Post encontrado"
+          },
+          "404": {
+            "description": "No encontrado"
+          }
+        }
+      }
+    },
+    "/posts/{post_id}/approve": {
+      "post": {
+        "operationId": "approveLinkedInPost",
+        "summary": "Aprueba manualmente un post. No publica.",
+        "parameters": [
+          {
+            "name": "post_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ApprovalRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Post aprobado"
+          },
+          "400": {
+            "description": "Aprobación inválida"
+          }
+        }
+      }
+    },
+    "/posts/{post_id}/reject": {
+      "post": {
+        "operationId": "rejectLinkedInPost",
+        "summary": "Rechaza manualmente un post.",
+        "parameters": [
+          {
+            "name": "post_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RejectRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Post rechazado"
+          }
+        }
+      }
+    }
+  }
+}
